@@ -148,56 +148,6 @@ class Reservation {
     return rows;
   }
 
-  // Check for conflicts
-  static async checkConflict(resourceId, startTime, endTime, excludeId = null) {
-    let query = `
-      SELECT COUNT(*) as count
-      FROM reservations
-      WHERE resource_id = ?
-        AND status NOT IN ('cancelled', 'rejected')
-        AND start_time < ? AND end_time > ?
-    `;
-    
-    const params = [resourceId, endTime, startTime];
-
-    if (excludeId) {
-      query += ' AND id != ?';
-      params.push(excludeId);
-    }
-
-    const [rows] = await pool.query(query, params);
-    return rows[0].count > 0;
-  }
-
-  // Get conflicting reservations with details (for better error messages)
-  static async getConflictingReservations(resourceId, startTime, endTime, excludeId = null) {
-    let query = `
-      SELECT 
-        r.id,
-        r.start_time,
-        r.end_time,
-        r.status,
-        u.full_name as user_name
-      FROM reservations r
-      LEFT JOIN users u ON r.user_id = u.id
-      WHERE r.resource_id = ?
-        AND r.status NOT IN ('cancelled', 'rejected')
-        AND r.start_time < ? AND r.end_time > ?
-    `;
-    
-    const params = [resourceId, endTime, startTime];
-
-    if (excludeId) {
-      query += ' AND r.id != ?';
-      params.push(excludeId);
-    }
-
-    query += ' ORDER BY r.start_time ASC';
-
-    const [rows] = await pool.query(query, params);
-    return rows;
-  }
-
   // Get reservations for a specific date
   static async findByDate(date, resourceId = null, page = { limit: 100, offset: 0 }) {
     let query = `

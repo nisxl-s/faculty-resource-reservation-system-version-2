@@ -5,6 +5,8 @@ require('dotenv').config();
 // Create a connection pool for better performance with configurable limits
 const pool = mysql.createPool({
   host: process.env.DB_HOST || 'localhost',
+  port: Number(process.env.DB_PORT || 3306),
+  ...(process.env.DB_SSL === 'true' ? { ssl: { rejectUnauthorized: true, ...(process.env.DB_SSL_CA ? { ca: process.env.DB_SSL_CA } : {}) } } : {}),
   user: process.env.DB_USER || 'root',
   password: process.env.DB_PASSWORD || '',
   database: process.env.DB_NAME || 'faculty_reservation',
@@ -81,3 +83,4 @@ const initializeTables = async () => {
   finally { connection.release(); }
 };
 module.exports = { pool, testConnection, initializeTables };
+
