@@ -43,17 +43,22 @@ export default function LoginPage() {
 	useNavbarEffects();
 	useMobileNav();
 
-	const [email, setEmail] = useState('');
+	const [email, setEmail] = useState(() => localStorage.getItem('rememberedEmail') || '');
 	const [password, setPassword] = useState('');
-	const [remember, setRemember] = useState(false);
+	const [remember, setRemember] = useState(() => Boolean(localStorage.getItem('rememberedEmail')));
 	const [loading, setLoading] = useState(false);
-	const [errorMessage, setErrorMessage] = useState('');
+	const [errorMessage, setErrorMessage] = useState(() => new URLSearchParams(window.location.search).has('expired') ? 'Your session ended. Please sign in again.' : '');
 	const [showAccessGranted, setShowAccessGranted] = useState(false);
 	const [transitionUser, setTransitionUser] = useState(null);
 	const navigate = useNavigate();
 	const { showToast } = useToast();
 
 	const handleAccessGrantedComplete = () => {
+    const target = new URLSearchParams(window.location.search).get('returnTo');
+    if (target && target.startsWith('/') && !target.startsWith('//') && !target.includes('\\') && !/^\/(login|register|forgot-password|reset-password)(?:[/?#]|$)/.test(target)) {
+      navigate(target, {replace:true});
+      return;
+    }
 		if (transitionUser?.role === 'admin') {
 			navigate('/admin');
 		} else {
@@ -92,7 +97,10 @@ export default function LoginPage() {
 			if (response.ok && data.success) {
 				const { token, user } = data.data;
 				
-				localStorage.setItem('token', token);
+				localStorage.setItem('sessionActivity', String(Date.now()));
+                if (remember) localStorage.setItem('rememberedEmail', email);
+                else localStorage.removeItem('rememberedEmail');
+                localStorage.setItem('token', token);
 				localStorage.setItem('user', JSON.stringify(user));
 
 				showToast(`Welcome back, ${user.full_name || 'User'}!`, 'success');
@@ -140,11 +148,11 @@ export default function LoginPage() {
 									<Link to="/" data-section="home" className="login-btn">Home</Link>
 								</li>
 							</ul>
-							<div className="burger" id="burger">
+							<button type="button" className="burger" id="burger" aria-label="Toggle navigation" aria-controls="nav-links">
 								<div className="line1"></div>
 								<div className="line2"></div>
 								<div className="line3"></div>
-							</div>
+							</button>
 						</nav>
 					</header>
 
@@ -217,7 +225,7 @@ export default function LoginPage() {
 											onChange={(e) => setRemember(e.target.checked)}
 										/>
 										<span className="lg-checkbox-custom" />
-										<span className="lg-remember-text">Remember me</span>
+										<span className="lg-remember-text">Remember my email</span>
 									</label>
 									<Link to="/forgot-password" className="lg-forgot-password">
 										Forgot password?

@@ -170,11 +170,11 @@ export default function ResetPassword() {
 							<Link to="/" data-section="home" className="login-btn">Home</Link>
 						</li>
 					</ul>
-					<div className="burger" id="burger">
+					<button type="button" className="burger" id="burger" aria-label="Toggle navigation" aria-controls="nav-links">
 						<div className="line1"></div>
 						<div className="line2"></div>
 						<div className="line3"></div>
-					</div>
+					</button>
 				</nav>
 			</header>
 
