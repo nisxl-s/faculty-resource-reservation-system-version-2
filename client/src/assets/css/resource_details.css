@@ -149,3 +149,7 @@ body:has(.booking-page .rg-select--open) :is(.floating-help-btn,.floating-feedba
   min-width: 0;
   overflow-wrap: anywhere;
 }
+
+.admin-resource-actions{display:flex;flex-wrap:wrap;gap:10px}.resource-detail-actions .admin-resource-delete{color:#fca5a5;border-color:#f8717166;background:#ef444418}.admin-resource-photos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.admin-resource-photos img{width:100%;height:140px;object-fit:cover;border-radius:12px;border:1px solid #ffffff24}.resource-description{white-space:pre-wrap;overflow-wrap:anywhere}.resource-detail-header h2{overflow-wrap:anywhere}.resource-detail-header>div{min-width:0}.resource-detail-dialog :focus-visible{outline:2px solid #faea09;outline-offset:3px}@media(max-width:600px){.resource-detail-actions{flex-wrap:wrap}.admin-resource-actions{width:100%}.admin-resource-actions button{flex:1;justify-content:center}.admin-resource-photos{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+.admin-resource-photo-preview{display:block;width:100%;max-height:480px;object-fit:contain;margin-bottom:12px;border-radius:12px;background:#ffffff06}.admin-resource-photos button{padding:0;background:transparent;border:2px solid transparent;border-radius:14px;cursor:pointer}.admin-resource-photos button[aria-pressed=true]{border-color:#faea09}

@@ -41,7 +41,7 @@ const AdminDashboard = () => {
       setLoadError('');
       if (showLoading) setLoading(true);
       
-      console.log('Fetching dashboard data...');
+      
       
       // Fetch users count
       const usersResponse = await fetchList(API_ENDPOINTS.USERS, {
@@ -49,7 +49,7 @@ const AdminDashboard = () => {
       });
       if(!usersResponse.ok)throw await apiResponseError(usersResponse);
       const usersData = await usersResponse.json();
-      console.log('Users response:', usersData);
+      
       
       // Fetch reservations
       const reservationsResponse = await fetchList(API_ENDPOINTS.RESERVATIONS, {
@@ -57,7 +57,7 @@ const AdminDashboard = () => {
       });
       if(!reservationsResponse.ok)throw await apiResponseError(reservationsResponse);
       const reservationsData = await reservationsResponse.json();
-      console.log('Reservations response:', reservationsData);
+      
       
       // Fetch resources
       const resourcesResponse = await fetchList(API_ENDPOINTS.RESOURCES, {
@@ -65,7 +65,7 @@ const AdminDashboard = () => {
       });
       if(!resourcesResponse.ok)throw await apiResponseError(resourcesResponse);
       const resourcesData = await resourcesResponse.json();
-      console.log('Resources response:', resourcesData);
+      
 
       // Handle multiple response formats
       let users = [];
@@ -105,7 +105,7 @@ const AdminDashboard = () => {
         resources = resourcesData.resources;
       }
 
-      console.log('Parsed data:', { users: users.length, reservations: reservations.length, resources: resources.length });
+      
 
       // Update dashboard data with real-time counts
       setDashboardData({
