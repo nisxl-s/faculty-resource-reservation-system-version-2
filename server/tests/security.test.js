@@ -16,17 +16,18 @@ function authModule(user, env = {JWT_SECRET:'unit-test-secret'}) {
       if(name==='crypto')return crypto;
       if(name==='dotenv')return {config(){}};
       if(name==='../config/database')return {pool:{query:async()=>[[user]]}};
+      if(name==='../services/sessionService')return {find:async()=>({})};
       throw Error(name);
     }
   });
   return module.exports;
 }
 test('authentication denies stale, inactive, deleted and changed-role identities',async()=>{
-  const claims={id:1,role:'faculty',version:2};
+  const claims={id:1,role:'faculty',version:2,sid:'a'.repeat(64)};
   const token=jwt.sign(claims,'unit-test-secret');
   async function verify(user, bearer=token) {
     const result={};
-    const res={status(code){result.status=code;return this;},json(body){result.body=body;return this;}};
+    const res={setHeader(){},status(code){result.status=code;return this;},json(body){result.body=body;return this;}};
     const req={header:()=> 'Bearer '+bearer};
     await authModule(user).verifyToken(req,res,error=>{result.next=error||true;});
     return result;
