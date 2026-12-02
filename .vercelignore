@@ -1,0 +1,6 @@
+node_modules
+**/node_modules
+**/.env*
+client-build
+database/faculty_reservation.sql
+server/tests
