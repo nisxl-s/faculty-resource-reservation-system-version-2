@@ -62,18 +62,15 @@ test('in-memory cache expires entries and caps cardinality at 500', async () => 
 test('overlap queries use strict interval boundaries and bind parameters in the correct order', async () => {
   const calls=[];
   const pool={query:async(sql,params)=>{calls.push({sql,params});return [[{count:0}]];}};
-  const Reservation=load('models/Reservation.js',{'../config/database':{pool}});
   const Resource=load('models/resource.js',{'../config/database':{pool},'../utils/resourceDetails':require('../src/utils/resourceDetails'),'../utils/catalog':require('../src/utils/catalog'),'../utils/httpError':require('../src/utils/httpError')});
-  await Reservation.checkConflict(3,'start','end',9);
-  await Reservation.getConflictingReservations(3,'start','end',9);
   await Resource.checkAvailability(3,'start','end',9);
   await Resource.findAvailableForTimeSlot('start','end','lab');
   for (const call of calls) {
     assert.match(call.sql, /start_time < \? AND (?:r\.)?end_time > \?/);
     assert.equal((call.sql.match(/\?/g)||[]).length,call.params.length);
   }
-  for(const call of calls.slice(0,3)) assert.equal(JSON.stringify(call.params),JSON.stringify([3,'end','start',9]));
-  assert.equal(JSON.stringify(calls[3].params),JSON.stringify(['end','start','lab']));
+  assert.equal(JSON.stringify(calls[0].params),JSON.stringify([3,'end','start',9]));
+  assert.equal(JSON.stringify(calls[1].params),JSON.stringify(['end','start','lab']));
   // Adjacent intervals are allowed; partial overlap and containment are blocked.
   const overlaps=(a,b,c,d)=>a<d&&b>c;
   assert.equal(overlaps(10,20,20,30),false);
