@@ -27,9 +27,9 @@ function isUnsafe(file, contents) {
 }
 
 const flagged = new Set();
-const commits = git(['rev-list', '--no-merges', base + '..' + head]).trim().split(/\r?\n/).filter(Boolean);
-for (const commit of commits) {
-  const files = git(['diff-tree', '--root', '--no-commit-id', '-r', '-z', '--name-only', '--no-renames', '--diff-filter=ACMRT', commit]);
+const fileOptions = ['-z', '--name-only', '--no-renames', '--diff-filter=ACMRT'];
+
+function inspectFiles(commit, files) {
   for (const file of files.split('\0').filter(Boolean)) {
     const object = commit + ':' + file;
     const contents = () => {
@@ -42,6 +42,15 @@ for (const commit of commits) {
     };
     if (isUnsafe(file, contents)) flagged.add(file);
   }
+}
+
+const changedFiles = git(['diff', ...fileOptions, base + '...' + head]);
+inspectFiles(head, changedFiles);
+
+const commits = git(['rev-list', '--no-merges', base + '..' + head]).trim().split(/\r?\n/).filter(Boolean);
+for (const commit of commits) {
+  const files = git(['diff-tree', '--root', '--no-commit-id', '-r', ...fileOptions, commit]);
+  inspectFiles(commit, files);
 }
 
 if (flagged.size) {
