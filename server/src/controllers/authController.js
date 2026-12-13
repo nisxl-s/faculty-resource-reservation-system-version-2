@@ -1,4 +1,5 @@
 const User = require('../models/user');
+const sessions = require('../services/sessionService');
 const jwt = require('jsonwebtoken');
 const crypto = require('crypto');
 const { pagination } = require('../utils/pagination');
@@ -49,10 +50,10 @@ exports.register = async (req, res) => {
       { 
         id: user.id, 
         email: user.email, 
-        role: user.role, version: Number(user.token_version)
+        role: user.role, version: Number(user.token_version), sid: await sessions.create(user.id)
       },
       JWT_SECRET,
-      { expiresIn: '7d' }
+      { expiresIn: '8h' }
     );
 
     res.status(201).json({
@@ -139,10 +140,10 @@ exports.login = async (req, res) => {
       { 
         id: user.id, 
         email: user.email, 
-        role: user.role, version: Number(user.token_version)
+        role: user.role, version: Number(user.token_version), sid: await sessions.create(user.id)
       },
       JWT_SECRET,
-      { expiresIn: '7d' }
+      { expiresIn: '8h' }
     );
 
     res.json({

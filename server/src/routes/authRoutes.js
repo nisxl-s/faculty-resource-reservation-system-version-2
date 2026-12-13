@@ -1,5 +1,6 @@
 const express = require('express');
 const router = express.Router();
+router.use((req, res, next) => { res.setHeader('Cache-Control', 'no-store'); next(); });
 router.param('id', (req, res, next, value) => {
   if (!/^\d+$/.test(value) || !Number.isSafeInteger(Number(value)) || Number(value) < 1) return res.status(400).json({ success: false, message: 'Invalid record ID' });
   next();
@@ -68,7 +69,20 @@ router.post('/reset-password', authLimiter, resetPasswordValidation, authControl
 // Protected routes (require authentication)
 router.get('/profile', verifyToken, authController.getProfile);
 router.get('/verify', verifyToken, (req, res) => {
-  res.json({ success: true, data: { user: req.user } });
+  res.json({ success: true, data: { user: req.user, idleExpiresAt: Number(req.session.activity_ms) + 30 * 60 * 1000, expiresAt: Number(req.session.expires_ms) } });
+});
+router.post('/activity', verifyToken, async (req, res, next) => {
+  try {
+    const sessions = require('../services/sessionService');
+    if (!await sessions.touch(req.session.id, req.user.id)) return res.status(401).json({success:false,message:'Session expired. Please sign in again.'});
+    res.json({success:true});
+  } catch (error) { next(error); }
+});
+router.post('/logout', verifyToken, async (req, res, next) => {
+  try {
+    await require('../services/sessionService').revoke(req.session.id, req.user.id);
+    res.json({success:true});
+  } catch (error) { next(error); }
 });
 router.put('/profile', verifyToken,
   body('full_name').trim().notEmpty().isLength({ max: 255 }),
