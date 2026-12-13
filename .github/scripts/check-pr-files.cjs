@@ -48,4 +48,3 @@ if (flagged.size) {
   for (const file of flagged) console.error('Potential database export or local configuration: ' + JSON.stringify(file));
   process.exitCode = 1;
 }
-
