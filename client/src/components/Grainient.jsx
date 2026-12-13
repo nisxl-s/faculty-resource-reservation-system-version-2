@@ -145,12 +145,13 @@ const Grainient = ({
     if (!container) return;
 
     let renderer, gl, canvas, program, mesh;
+    const compactDevice = window.matchMedia("(max-width: 1200px), (pointer: coarse)").matches;
     try {
       renderer = new Renderer({
         webgl: 2,
         alpha: true,
         antialias: false,
-        dpr: Math.min(window.devicePixelRatio || 1, 2)
+        dpr: compactDevice ? 1 : Math.min(window.devicePixelRatio || 1, 2)
       });
 
       gl = renderer.gl;
@@ -222,9 +223,13 @@ const Grainient = ({
     let isPageVisible = !document.hidden;
     const t0 = performance.now();
 
+    let lastPaint = -Infinity;
     const loop = t => {
-      program.uniforms.iTime.value = (t - t0) * 0.001;
-      renderer.render({ scene: mesh });
+      if (!compactDevice || t - lastPaint >= 1000 / 30) {
+        program.uniforms.iTime.value = (t - t0) * 0.001;
+        renderer.render({ scene: mesh });
+        lastPaint = t;
+      }
       raf = requestAnimationFrame(loop);
     };
 

@@ -45,7 +45,8 @@ export default function SiteSectionPreview({ chapter }) {
     observer.observe(viewport.current);
     return ()=>observer.disconnect();
   },[]);
-  return <div className={`sp-preview sp-chapter-${chapter}`} ref={viewport} aria-label={`Animated preview of ${['Browse Resources','Book a Resource','My Reservations','Booking History'][chapter]}`}>
+  return <div className={`sp-preview sp-chapter-${chapter}`} ref={viewport} style={{'--preview-scale': scale}} aria-label={`Animated preview of ${['Browse Resources','Book a Resource','My Reservations','Booking History'][chapter]}`}>
+    <div className="sp-mobile-nav" aria-hidden="true"><div className="sp-mobile-brand"><img src={uniLogo} alt=""/><strong>Faculty Reserve</strong><span>{chapter === 3 ? 'Admin' : 'Student'}</span></div><div className="sp-mobile-links">{(chapter === 3 ? ['Dashboard','Users','Resources','Bookings'] : ['Dashboard','Resources','Reservations']).map((name, index) => <span key={name} className={(chapter === 0 && index === 1) || (chapter === 2 && index === 2) || (chapter === 3 && index === 3) ? 'is-active' : ''}>{name}</span>)}</div></div>
     <div className="sp-canvas" style={{transform:`scale(${scale})`}}>
       <div className="sp-site-nav"><div><img src={uniLogo} alt=""/><span><strong>Faculty Resources Reservation System</strong><small>University of Sri Jayewardenepura</small></span></div><div className="sp-nav-pills">{(chapter===3?['Dashboard','Users','Resources','Bookings']:['Dashboard','Browse Resources','My Reservations']).map((n,i)=><span className={(chapter===0&&i===1)||(chapter===2&&i===2)||(chapter===3&&i===3)?'sp-nav-active':''} key={n}>{n}</span>)}</div><Bell size={19}/><span className="sp-nav-user">{chapter===3?'Admin':'Student'}</span></div>
       <div className="sp-page">{chapter===0?<Directory/>:chapter===1?<Booking/>:<Ledger admin={chapter===3}/>}</div>

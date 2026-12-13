@@ -24,7 +24,7 @@ import Legal from './pages/Legal';
 
 // Admin pages (directly imported for instant, flicker-free transitions)
 import Admin from './pages/admin';
-import User from './pages/user';
+import SessionAccess, { SessionMonitor } from './components/SessionAccess';
 import BookingHistory from './pages/bookinghistory';
 import Notify from './pages/notify';
 import UserManagement from './pages/user_management';
@@ -40,6 +40,8 @@ import StudentProfile from './pages/StudentProfile';
 import Help from './pages/Help';
 import NotFound from './pages/NotFound';
 import Feedback from './pages/Feedback';
+
+import './assets/css/mobile-polish.css';
 
 // Bootstrap tasks - run in parallel while the loading screen is shown.
 // A best-effort health check keeps public pages available when the API is offline.
@@ -109,6 +111,7 @@ function AppContent() {
         }}
       >
         <BrowserRouter>
+          <SessionMonitor />
           <RouteScrollReset />
           <ToastProvider>
             <ConfirmProvider>
@@ -122,30 +125,30 @@ function AppContent() {
                   <Route path="/register" element={<RegisterPage/>} />
                   <Route path="/forgot-password" element={<ForgotPassword/>} />
                   <Route path="/reset-password" element={<ResetPassword/>} />
-                  <Route path="/admin" element={<Admin/>} />
-                  <Route path="/dashboard" element={<StudentDashboard/>} />
-                  <Route path="/user" element={<User/>} />
-                  <Route path="/booking-history" element={<BookingHistory/>} />
-                  <Route path="/notify" element={<Notify/>} />
+                  <Route path="/admin" element={<SessionAccess roles={["admin"]}><Admin/></SessionAccess>} />
+                  <Route path="/dashboard" element={<SessionAccess roles={["student","faculty"]}><StudentDashboard/></SessionAccess>} />
+                  <Route path="/user" element={<SessionAccess><Navigate to="/profile" replace /></SessionAccess>} />
+                  <Route path="/booking-history" element={<SessionAccess roles={["admin","faculty"]}><BookingHistory/></SessionAccess>} />
+                  <Route path="/notify" element={<SessionAccess><Notify/></SessionAccess>} />
                   <Route path="/legal" element={<Legal/>} />
-                  <Route path="/user-management" element={<UserManagement/>} />
-                  <Route path="/user_management" element={<UserManagement/>} />
-                  <Route path="/resource-management" element={<ResourceManagement/>} />
-                  <Route path="/profile" element={<Profile/>} />
+                  <Route path="/user-management" element={<SessionAccess roles={["admin"]}><UserManagement/></SessionAccess>} />
+                  <Route path="/user_management" element={<SessionAccess roles={["admin"]}><UserManagement/></SessionAccess>} />
+                  <Route path="/resource-management" element={<SessionAccess roles={["admin"]}><ResourceManagement/></SessionAccess>} />
+                  <Route path="/profile" element={<SessionAccess><Profile/></SessionAccess>} />
 
                   {/* Student routes */}
-                  <Route path="/student" element={<StudentDashboard/>} />
-                  <Route path="/browse-resources" element={<BrowseResources/>} />
-                  <Route path="/resources" element={<BrowseResources/>} />
-                  <Route path="/book-resource" element={<BookResource/>} />
-                  <Route path="/booking" element={<BookingHistory/>} />
-                  <Route path="/reports" element={<BookingHistory/>} />
-                  <Route path="/book-resource/:resourceId" element={<BookResource/>} />
-                  <Route path="/my-reservations" element={<MyReservations/>} />
-                  <Route path="/mybooking" element={<MyReservations/>} />
-                  <Route path="/student-profile" element={<StudentProfile/>} />
+                  <Route path="/student" element={<SessionAccess roles={["student","faculty"]}><StudentDashboard/></SessionAccess>} />
+                  <Route path="/browse-resources" element={<SessionAccess><BrowseResources/></SessionAccess>} />
+                  <Route path="/resources" element={<SessionAccess><BrowseResources/></SessionAccess>} />
+                  <Route path="/book-resource" element={<SessionAccess><BookResource/></SessionAccess>} />
+                  <Route path="/booking" element={<SessionAccess roles={["admin","faculty"]}><BookingHistory/></SessionAccess>} />
+                  <Route path="/reports" element={<SessionAccess roles={["admin","faculty"]}><BookingHistory/></SessionAccess>} />
+                  <Route path="/book-resource/:resourceId" element={<SessionAccess><BookResource/></SessionAccess>} />
+                  <Route path="/my-reservations" element={<SessionAccess><MyReservations/></SessionAccess>} />
+                  <Route path="/mybooking" element={<SessionAccess><MyReservations/></SessionAccess>} />
+                  <Route path="/student-profile" element={<SessionAccess><StudentProfile/></SessionAccess>} />
                   <Route path="/help" element={<Help/>} />
-                  <Route path="/feedback" element={<Feedback/>} />
+                  <Route path="/feedback" element={<SessionAccess><Feedback/></SessionAccess>} />
                   <Route path="*" element={<NotFound/>} />
                 </Routes>
                 <Footer />

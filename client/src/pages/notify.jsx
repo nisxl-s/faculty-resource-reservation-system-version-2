@@ -1,3 +1,4 @@
+import SupportSelect from '../components/SupportSelect';
 import {apiFetch,apiResponseError,readRequestsPaused} from '../config/api';
 import {usePageLoading} from '../components/LoadingState';
 import { useEventCallback } from '../hooks/useEventCallback';
@@ -22,70 +23,7 @@ const NOTIFY_FILTER_OPTIONS = [
 ];
 
 // ── Custom Select (Matching other sections) ──────────────────────────────────
-function CustomSelect({ value, onChange, placeholder = 'Filter…', options = [], icon }) {
-  const [open, setOpen] = useState(false);
-  const ref = useRef(null);
-
-  useEffect(() => {
-    function handler(e) {
-      if (ref.current && !ref.current.contains(e.target)) setOpen(false);
-    }
-    document.addEventListener('mousedown', handler);
-    return () => document.removeEventListener('mousedown', handler);
-  }, []);
-
-  const selected = options.find((o) => o.value === value);
-
-  function pick(opt) {
-    onChange(opt.value);
-    setOpen(false);
-  }
-
-  return (
-    <div className={`rg-select${open ? ' rg-select--open' : ''}`} ref={ref}>
-      <button
-        type="button"
-        className={`rg-select__trigger${!selected ? ' rg-select__trigger--placeholder' : ''}`}
-        onClick={() => setOpen((v) => !v)}
-        aria-haspopup="listbox"
-        aria-expanded={open}
-        style={{ padding: '10px 14px 10px 40px' }}
-      >
-        <span className="rg-field-icon" style={{ left: '12px' }}>{icon}</span>
-        <span className="rg-select__label">{selected ? selected.label : placeholder}</span>
-        <span className={`rg-select__chevron${open ? ' rg-select__chevron--up' : ''}`} style={{ right: '10px' }}>
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" width="14" height="14">
-            <polyline points="6 9 12 15 18 9"/>
-          </svg>
-        </span>
-      </button>
-
-      {open && (
-        <ul className="rg-select__menu" role="listbox">
-          {options.map((opt) => (
-            <li
-              key={opt.value}
-              role="option"
-              aria-selected={opt.value === value}
-              className={`rg-select__option${opt.value === value ? ' rg-select__option--active' : ''}`}
-              onClick={() => pick(opt)}
-            >
-              <span className="rg-select__option-dot" />
-              {opt.label}
-              {opt.value === value && (
-                <span className="rg-select__check">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" width="14" height="14">
-                    <polyline points="20 6 9 17 4 12"/>
-                  </svg>
-                </span>
-              )}
-            </li>
-          ))}
-        </ul>
-      )}
-    </div>
-  );
-}
+function CustomSelect(props) { return <SupportSelect {...props} />; }
 
 // ── SVG Icons ────────────────────────────────────────────────────────────────
 const Icons = {

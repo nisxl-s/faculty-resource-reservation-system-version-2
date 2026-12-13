@@ -69,7 +69,7 @@ const BookResource = () => {
       }
 
       const result = await response.json();
-      console.log('Fetched resources result:', result);
+      
       
       // Handle both formats: direct array or nested in data.resources
       const resourcesData = result.data?.resources || result;
@@ -81,9 +81,9 @@ const BookResource = () => {
         ? allResources 
         : allResources.filter((r) => r.status === 'available');
       
-      console.log('All resources:', allResources);
-      console.log('Resources to show:', resourcesToShow);
-      console.log('Resource ID from URL:', resourceId);
+      
+      
+      
       
       setResources(resourcesToShow);
       setLoading(false);
@@ -94,11 +94,11 @@ const BookResource = () => {
     }
   });
   useEffect(() => {
-    console.log('=== BookResource Component Mounted ===');
-    console.log('Resource ID from URL:', resourceId);
+    
+    
     
     if (resourceId) {
-      console.log('Setting initial resource_id:', resourceId);
+      
       setFormData(prev => ({
         ...prev,
         resource_id: resourceId
@@ -111,9 +111,9 @@ const BookResource = () => {
   // Update resource_id when resources are loaded
   useEffect(() => {
     if (resourceId && resources.length > 0) {
-      console.log('=== Resources Loaded ===');
-      console.log('URL Resource ID:', resourceId, 'Type:', typeof resourceId);
-      console.log('Total resources loaded:', resources.length);
+      
+      
+      
       
       const foundResource = resources.find(r => {
         const rId = r.id || r.resource_id;
@@ -123,14 +123,8 @@ const BookResource = () => {
       });
       
       if (foundResource) {
-        console.log('Resource FOUND:', foundResource.name);
-        console.log('Resource details:', {
-          id: foundResource.id || foundResource.resource_id,
-          name: foundResource.name,
-          type: foundResource.type,
-          location: foundResource.location,
-          capacity: foundResource.capacity
-        });
+        
+        
         
         // Ensure the resource_id is set
         setFormData(prev => ({
@@ -139,15 +133,12 @@ const BookResource = () => {
         }));
       } else {
         console.error('Resource NOT FOUND with ID:', resourceId);
-        console.log('Available resource IDs:', resources.map(r => r.id || r.resource_id));
+        
       }
     }
   }, [resourceId, resources]);
 
-  useEffect(() => {
-    console.log('Current formData:', formData);
-    console.log('Available resources count:', resources.length);
-  }, [formData, resources]);
+  
 
   
 
@@ -209,7 +200,7 @@ const BookResource = () => {
 
   const handleChange = (e) => {
     const { name, value } = e.target;
-    console.log(`Field changed - ${name}:`, value);
+    
     setFormData((prev) => ({ ...prev, [name]: value }));
     
     // Clear error for this field
@@ -227,8 +218,8 @@ const BookResource = () => {
     setError('');
     setSuccess('');
 
-    console.log('Form submitted with data:', formData);
-    console.log('Validating form...');
+    
+    
     
     const isValid = validateForm();
     
@@ -241,7 +232,7 @@ const BookResource = () => {
       return;
     }
 
-    console.log('Validation passed! Submitting reservation...');
+    
     setSubmitting(true);
 
     try {
@@ -257,7 +248,7 @@ const BookResource = () => {
         attendees: selectedResource?.type === 'equipment' ? null : parseInt(formData.attendees),
       };
 
-      console.log('Sending reservation data:', reservationData);
+      
 
       const response = await fetchList(API_ENDPOINTS.RESERVATIONS, {
         method: 'POST',
@@ -287,8 +278,8 @@ const BookResource = () => {
         throw new Error(errorData.message || 'Failed to create reservation');
       }
 
-      const data = await response.json();
-      console.log('Reservation created successfully:', data);
+      await response.json();
+      
       setSuccess('Reservation created successfully! Redirecting to your reservations...');
       
       // Navigate to My Reservations page immediately
@@ -320,33 +311,7 @@ const BookResource = () => {
            (r.id || r.resource_id) == formData.resource_id;
   });
   
-  useEffect(() => {
-    console.log('=== Checking Selected Resource ===');
-    console.log('Form resource_id:', formData.resource_id, 'Type:', typeof formData.resource_id);
-    console.log('Resources count:', resources.length);
-    
-    if (resources.length > 0) {
-      console.log('Available resources:', resources.map(r => ({ 
-        id: r.id || r.resource_id,
-        type: typeof (r.id || r.resource_id), 
-        name: r.name 
-      })));
-    }
-    
-    if (selectedResource) {
-      console.log('SELECTED RESOURCE:', {
-        id: selectedResource.id || selectedResource.resource_id,
-        name: selectedResource.name,
-        type: selectedResource.type,
-        location: selectedResource.location,
-        capacity: selectedResource.capacity
-      });
-    } else if (formData.resource_id) {
-      console.log('NO MATCH FOUND for resource_id:', formData.resource_id);
-    } else {
-      console.log('No resource_id in form data yet');
-    }
-  }, [selectedResource, formData.resource_id, resources]);
+  
 
   const calculateDuration = () => {
     if (formData.start_date && formData.start_time && formData.end_date && formData.end_time) {
