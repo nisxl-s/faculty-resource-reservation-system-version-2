@@ -9,10 +9,10 @@ client/dist/
 
 # Environment variables
 .env
-.env.local
-.env.development.local
-.env.test.local
-.env.production.local
+.env.*
+!.env.example
+!/client/.env.production
+.vercel/
 
 # Logs
 npm-debug.log*
@@ -40,3 +40,9 @@ coverage/
 
 # Local server logs and owned process IDs
 .runtime/
+
+# Database exports and local backups
+/database/faculty_reservation.sql
+/backups/
+/server/backups/
+*.sql.gz
