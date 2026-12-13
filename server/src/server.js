@@ -15,6 +15,7 @@ const feedbackRoutes = require('./routes/feedback');
 const helpRoutes = require('./routes/help');
 
 const app = express();
+if (process.env.VERCEL) app.set('trust proxy', 1);
 
 // Security HTTP Headers
 app.use(helmet({
@@ -74,7 +75,7 @@ app.get('/api/health', (req, res) => {
 });
 
 app.get('/api/ready', async (req, res) => {
-  try { await pool.query('SELECT 1'); res.json({ status: 'ready' }); }
+  try { await pool.query('SELECT 1'); await require('./services/sessionService').ensureSchema(); res.setHeader('Cache-Control','no-store'); res.json({ status: 'ready' }); }
   catch (_) { res.status(503).json({ status: 'unavailable' }); }
 });
 
@@ -156,4 +157,5 @@ const startServer = async () => {
   }
 };
 
-startServer();
+if (require.main === module) startServer();
+module.exports = app;

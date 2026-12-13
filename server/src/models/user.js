@@ -127,17 +127,6 @@ class User {
     finally { connection.release(); }
   }
 
-  // Find a valid, non-expired, unused password reset token
-  static async findByResetToken(token) {
-    const query = `
-      SELECT * FROM password_reset_tokens 
-      WHERE token = ? AND used = FALSE AND expires_at > NOW()
-      ORDER BY id DESC LIMIT 1
-    `;
-    const [rows] = await pool.query(query, [token]);
-    return rows[0];
-  }
-
   static async resetPassword(token, newPassword) {
     const hash = await bcrypt.hash(newPassword, 10);
     const connection = await pool.getConnection();
