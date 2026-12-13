@@ -85,8 +85,7 @@ const StudentHeader = () => {
       iconType: 'logout'
     });
     if (isConfirmed) {
-      showToast('Logged out successfully', 'info');
-      logout();
+      try { await logout(); } catch (error) { showToast(error.message, 'error'); }
     }
   };
 

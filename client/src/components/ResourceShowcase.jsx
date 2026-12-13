@@ -21,7 +21,7 @@ export default function ResourceShowcase({ reduced, paused, onTogglePause }) {
       const el = track.current;
       if (!el) return;
       const rect = el.getBoundingClientRect();
-      const desktop = window.innerWidth > 760 && window.innerHeight >= 760;
+      const desktop = !reduced && window.innerWidth > 1200 && window.innerHeight >= 760;
       const clamp = value => Math.max(0, Math.min(1, value));
       // Grow into the viewport before handing the scroll over to the chapters.
       // Measure the untransformed track so scaling never feeds back into progress.
@@ -42,7 +42,7 @@ export default function ResourceShowcase({ reduced, paused, onTogglePause }) {
     };
     const onScroll = () => { cancelAnimationFrame(frame); frame = requestAnimationFrame(update); };
     const resumeScroll = () => { manual.current = null; };
-    const onScrollKey = e => { if (['ArrowDown', 'ArrowUp', 'PageDown', 'PageUp', ' '].includes(e.key)) resumeScroll(); };
+    const onScrollKey = e => { if (!e.target.closest('.rs-tabs') && ['ArrowDown', 'ArrowUp', 'PageDown', 'PageUp', ' '].includes(e.key)) resumeScroll(); };
     update();
     window.addEventListener('scroll', onScroll, { passive: true });
     window.addEventListener('resize', onScroll);
@@ -61,7 +61,7 @@ export default function ResourceShowcase({ reduced, paused, onTogglePause }) {
     if (next !== undefined) { e.preventDefault(); choose(next); buttons.current[next].focus(); }
   };
   const chapter = chapters[active];
-  return <section id="fr-resources" ref={track} className={`rs-track ${reduced ? 'rs-reduced' : ''} ${paused ? 'rs-paused' : ''}`} aria-label="Explore the faculty reservation experience">
+  return <section id="fr-resources" ref={track} className={`rs-track ${reduced ? 'rs-reduced rs-manual' : ''} ${paused ? 'rs-paused rs-static' : 'rs-motion-on'}`} aria-label="Explore the faculty reservation experience">
     <div className={`rs-sticky rs-theme-${active}`}>
       <div className="rs-gradient" aria-hidden="true"><i/><i/><i/></div>
       <div className="rs-intro"><span>ONE CAMPUS. ENDLESS POSSIBILITIES.</span><p>Everything you need to make it happen.</p></div>
@@ -70,7 +70,7 @@ export default function ResourceShowcase({ reduced, paused, onTogglePause }) {
         <div className="rs-copy" key={`copy-${active}`}><span className="rs-chapter-label"><chapter.icon size={16}/>{chapter.name}</span><small>{chapter.label}</small><h2>{chapter.title.split('\n').map((line,i)=><React.Fragment key={line}>{i>0&&<br/>}{line}</React.Fragment>)}</h2><p>{chapter.text}</p><ul>{chapter.points.map(point=><li key={point}><Check size={15}/>{point}</li>)}</ul><Link to="/login">{chapter.action}<ArrowUpRight size={17}/></Link></div>
         <div className="rs-visual" key={`visual-${active}`}><SiteSectionPreview chapter={active}/><span className="rs-preview-label">Your faculty workspace · Animated with sample data</span></div>
       </div>
-      <div className="rs-bottom"><span><b>0{active+1}</b> / 04</span><div className="rs-chapter-progress" aria-hidden="true">{chapters.map((c,i)=><i key={c.name} className={i<=active?'is-filled':''}/>)}</div><span className="rs-scroll-hint">Scroll to explore <ChevronDown size={14}/></span><button type="button" onClick={onTogglePause} disabled={reduced} aria-label={paused?'Play feature animations':'Pause feature animations'}>{paused||reduced?<Play size={14}/>:<Pause size={14}/>}</button></div>
+      <div className="rs-bottom"><span><b>0{active+1}</b> / 04</span><div className="rs-chapter-progress" aria-hidden="true">{chapters.map((c,i)=><i key={c.name} className={i<=active?'is-filled':''}/>)}</div><span className="rs-scroll-hint">Scroll to explore <ChevronDown size={14}/></span><button type="button" onClick={onTogglePause} aria-pressed={!paused} aria-label={paused?'Play feature animations':'Pause feature animations'}>{paused?<Play size={14}/>:<Pause size={14}/>}</button></div>
     </div>
   </section>;
 }
