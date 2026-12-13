@@ -50,7 +50,7 @@ export default function WhyChooseUs({ reduced, paused, onTogglePause }) {
     if (next !== undefined) { event.preventDefault(); select(next); buttons.current[next]?.focus(); }
   };
 
-  return <section id="fr-features" ref={track} className={`wf-track ${reduced ? 'wf-reduced' : ''} ${paused ? 'wf-paused' : ''}`} aria-labelledby="wf-heading">
+  return <section id="fr-features" ref={track} className={`wf-track ${reduced ? 'wf-reduced' : ''} ${paused ? 'wf-paused wf-static' : 'wf-motion-on'}`} aria-labelledby="wf-heading">
     <div className="wf-stage" ref={stage}>
       <div className="wf-copy"><span className="fr-eyebrow"><ShieldCheck size={15}/> WHY CHOOSE US</span><h2 id="wf-heading">A better way to<br/>make campus<br/>{' '}<em>plans happen.</em></h2>
         <div className="wf-options" aria-label="Faculty reservation benefits">{features.map((feature, index)=>{
@@ -71,7 +71,7 @@ export default function WhyChooseUs({ reduced, paused, onTogglePause }) {
           return <div className={`wf-scene ${index===active?'is-current':''}`} key={feature.title} aria-hidden={index!==active} inert={index!==active ? '' : undefined} style={{opacity:weight,transform:`translate3d(0,${offset*35}px,0) scale(${1-Math.min(1,Math.abs(offset))*.035})`,pointerEvents:index===active?'auto':'none',zIndex:index===active?2:1}}><SiteSectionPreview chapter={index}/></div>;
         })}</div>
         <div className="wf-outcome"><span className="wf-outcome-icon"><Check size={16}/></span><div><strong>{features[active].caption}</strong><span>{features[active].points[0]}</span></div></div>
-        <div className="wf-card-bottom"><span><ChevronDown size={13}/><span className="wf-scroll-label">Scroll to explore the benefits</span><span className="wf-tap-label">Choose a benefit to explore</span></span><button type="button" onClick={onTogglePause} disabled={reduced} aria-label={paused?'Play benefit animations':'Pause benefit animations'}>{paused||reduced?<Play size={13}/>:<Pause size={13}/>}</button></div>
+        <div className="wf-card-bottom"><span><ChevronDown size={13}/><span className="wf-scroll-label">Scroll to explore the benefits</span><span className="wf-tap-label">Choose a benefit to explore</span></span><button type="button" onClick={onTogglePause} aria-pressed={!paused} aria-label={paused?'Play benefit animations':'Pause benefit animations'}>{paused?<Play size={13}/>:<Pause size={13}/>}</button></div>
       </div>
     </div>
   </section>;

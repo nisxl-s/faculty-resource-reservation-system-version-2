@@ -6,8 +6,9 @@ import '../assets/css/resource_details.css';
 import React, { useEffect, useRef, useState, useMemo } from 'react';
 import AdminHeader from '../components/AdminHeader';
 import ResourceThumbnail from '../components/ResourceThumbnail';
+import ResourceDetailsModal from '../components/ResourceDetailsModal';
 import PhotoGalleryModal from '../components/PhotoGalleryModal';
-import { Camera, UploadCloud, Trash2, Star, Search, RotateCcw, GraduationCap, Layers, Globe, Filter } from 'lucide-react';
+import { Camera, UploadCloud, Trash2, Star, Search, RotateCcw, GraduationCap, Layers, Globe, Filter, Eye } from 'lucide-react';
 import { API_ENDPOINTS, getAuthHeaders, getCurrentUser } from '../config/api';
 import { useSectionEnter } from '../hooks/effects';
 import { useConfirm } from '../components/common/Modal';
@@ -38,69 +39,7 @@ const STATUS_OPTIONS = [
 ];
 
 // ── Custom Select (same pattern as RegisterPage) ─────────────────────────────
-function CustomSelect({ id, value, onChange, placeholder = 'Select…', options = [], icon }) {
-  const [open, setOpen] = useState(false);
-  const ref = useRef(null);
-
-  useEffect(() => {
-    function handler(e) {
-      if (ref.current && !ref.current.contains(e.target)) setOpen(false);
-    }
-    document.addEventListener('mousedown', handler);
-    return () => document.removeEventListener('mousedown', handler);
-  }, []);
-
-  const selected = options.find(o => o.value === value);
-
-  function pick(opt) {
-    onChange(opt.value);
-    setOpen(false);
-  }
-
-  return (
-    <div className={`rg-select${open ? ' rg-select--open' : ''}`} ref={ref}>
-      <button id={id}
-        type="button"
-        className={`rg-select__trigger${!selected ? ' rg-select__trigger--placeholder' : ''}`}
-        onClick={() => setOpen(v => !v)}
-        aria-haspopup="listbox"
-        aria-expanded={open}
-      >
-        <span className="rg-field-icon">{icon}</span>
-        <span className="rg-select__label">{selected ? selected.label : placeholder}</span>
-        <span className={`rg-select__chevron${open ? ' rg-select__chevron--up' : ''}`}>
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-            <polyline points="6 9 12 15 18 9"/>
-          </svg>
-        </span>
-      </button>
-
-      {open && (
-        <ul className="rg-select__menu" role="listbox">
-          {options.map(opt => (
-            <li
-              key={opt.value}
-              role="option"
-              aria-selected={opt.value === value}
-              className={`rg-select__option${opt.value === value ? ' rg-select__option--active' : ''}`}
-              onClick={() => pick(opt)}
-            >
-              <span className="rg-select__option-dot" />
-              {opt.label}
-              {opt.value === value && (
-                <span className="rg-select__check">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-                    <polyline points="20 6 9 17 4 12"/>
-                  </svg>
-                </span>
-              )}
-            </li>
-          ))}
-        </ul>
-      )}
-    </div>
-  );
-}
+function CustomSelect(props) { return <SupportSelect {...props} />; }
 
 // ── Icon Input ───────────────────────────────────────────────────────────────
 function IconInput({ name, type = 'text', placeholder, value, onChange, icon, required, min }) {
@@ -273,6 +212,24 @@ const ResourceManagement = () => {
   const [dragActive, setDragActive] = useState(false);
   const [processingImages, setProcessingImages] = useState(false);
   const [galleryModal, setGalleryModal] = useState({ isOpen: false, images: [], name: '', type: '' });
+  const [viewedResource, setViewedResource] = useState(null);
+  const [viewingId, setViewingId] = useState(null);
+  const viewRequest = useRef(0);
+  const closeDetails = React.useCallback(() => { viewRequest.current++; setViewedResource(null); setViewingId(null); }, []);
+  const viewResource = async (id) => {
+    const request = ++viewRequest.current;
+    setViewingId(id);
+    try {
+      const response = await fetch(API_ENDPOINTS.RESOURCE_BY_ID(id), { headers: getAuthHeaders(), cache: 'no-store' });
+      const result = await response.json();
+      if (!response.ok || !result.data?.resource) throw new Error(result.message || 'Failed to load resource details');
+      if (viewRequest.current === request) setViewedResource(result.data.resource);
+    } catch (error) {
+      if (viewRequest.current === request) showToast(error.message, 'error');
+    } finally {
+      if (viewRequest.current === request) setViewingId(null);
+    }
+  };
   const fileInputRef = useRef(null);
 
   const fetchResources = async () => {
@@ -455,6 +412,8 @@ const ResourceManagement = () => {
       });
       const result = await response.json();
       if (!response.ok) throw new Error(result.message || 'Failed to delete resource');
+      closeDetails();
+      if (editingId === id) resetForm();
       showToast('Resource deleted successfully.', 'success');
       fetchResources();
     } catch (requestError) {
@@ -838,11 +797,8 @@ const ResourceManagement = () => {
                           <td><StatusBadge status={resource.status} /></td>
                           <td>
                             <div className="rm-actions">
-                              <button className="rm-btn-edit" onClick={() => editResource(resource)}>
-                                <Icons.Edit /> Edit
-                              </button>
-                              <button className="rm-btn-delete" onClick={() => deleteResource(resource.id)}>
-                                <Icons.Delete /> Delete
+                              <button type="button" className="rm-btn-edit" aria-label={'View ' + resource.name} disabled={viewingId !== null} onClick={() => viewResource(resource.id)}>
+                                <Eye size={15} /> {viewingId === resource.id ? 'Loading…' : 'View'}
                               </button>
                             </div>
                           </td>
@@ -858,6 +814,10 @@ const ResourceManagement = () => {
         </section>
       </main>
 
+      {viewedResource && <ResourceDetailsModal resource={viewedResource} onClose={closeDetails}
+        onEdit={resource => { closeDetails(); editResource(resource); }}
+        onDelete={async resource => { closeDetails(); await deleteResource(resource.id); }}
+        resources={resources} />}
       {/* Photo Gallery Modal */}
       <PhotoGalleryModal
         isOpen={galleryModal.isOpen}

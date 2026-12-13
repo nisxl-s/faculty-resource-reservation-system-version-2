@@ -67,10 +67,15 @@ export const getCurrentUser = () => {
 };
 
 // Helper function to logout
-export const logout = () => {
+export const logout = async () => {
+  const token = localStorage.getItem('token');
+  const response = await fetch(API_BASE_URL + '/auth/logout', {method:'POST',headers:getAuthHeaders()});
+  if (!response.ok && response.status !== 401) throw new Error('Unable to end your session. Please try again.');
+  if (localStorage.getItem('token') !== token) return;
   localStorage.removeItem('token');
   localStorage.removeItem('user');
-  window.location.href = '/login';
+  localStorage.removeItem('sessionActivity');
+  window.location.replace('/login');
 };
 
 export default API_BASE_URL;
